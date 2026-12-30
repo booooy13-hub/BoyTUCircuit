@@ -15,6 +15,10 @@
 
 ได้เว็บใน `docs/` และไฟล์ออฟไลน์ไฟล์เดียวที่ `dist/index.html` (ไม่มีล็อกอิน) ถ้าเปลี่ยนโครงสร้างฐานข้อมูล ให้ใส่ migration ก่อนขึ้นหน้าเว็บ
 
+## ขึ้นเว็บ
+
+Push `docs/` ขึ้น `main` แล้ว GitHub Pages จะสร้างเว็บเอง ดูผลได้ที่แท็บ Actions งานชื่อ "pages build and deployment" ถ้าค้างที่ Queued นาน ให้ดู [สถานะของ GitHub](https://www.githubstatus.com/) ก่อน หน้าเว็บเดิมยังใช้ได้ระหว่างรอ
+
 ## โครงสร้าง
 
 `lang.js` แปล C++ แบบ Arduino เป็น JavaScript, `runtime.js` เวลาจำลองและคำสั่งของบอร์ด, `circuit.js` คำนวณแรงดันและกระแส, `boards.js` ขาบอร์ด, `draw.js` ภาพ SVG, `bb.js` เบรดบอร์ด, `typing.js` พิมพ์ตามอักษรจาง, `lessons.js` บทเรียน, `app.js` หน้าจอ, `db.js` บัญชีและฐานข้อมูล, `account.js` หน้าบัญชีและหน้าครู, `sw.js` ใช้งานตอนไม่มีเน็ต
