@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BoyTUCircuit</title>
+<link rel="icon" href="data:image/svg+xml,%ICON%">
+<style>/*CSS*/</style>
+</head>
+<body>
+<header>
+  <h1><span class="logo" aria-hidden="true">%LOGO%</span>BoyTUCircuit<span id="teach" hidden>โหมดครู</span></h1>
+  <div class="seg" role="group" aria-label="เลือกบอร์ด"><button data-board="uno">Arduino Uno</button><button data-board="esp32">ESP32</button></div>
+  <button id="lessons" aria-haspopup="dialog">บทเรียน</button>
+  <div class="files"><button id="new" class="ghost">เริ่มใหม่</button><button id="open" class="ghost">เปิดไฟล์</button><button id="save" class="ghost">บันทึกไฟล์</button><input id="file" type="file" accept=".json,application/json" hidden></div>
+  <!--ONLINE--><div class="acct"><button id="watch" hidden>หน้าครู</button><button id="login" hidden>เข้าสู่ระบบด้วย Google</button><button id="me" hidden><b id="men"></b><small id="mes"></small></button></div><!--/ONLINE-->
+  <div class="go"><button id="stop" disabled>หยุด</button><button id="run" title="Ctrl + Enter">รัน</button></div>
+</header>
+<main>
+  <section id="bench" aria-label="โต๊ะต่อวงจร">
+    <div id="parts" role="group" aria-label="เพิ่มอุปกรณ์"></div>
+    <svg id="svg" tabindex="0" aria-label="วงจร"></svg>
+    <div id="tip" hidden></div>
+    <div id="view"><button id="mute" hidden></button><button id="undo" title="Ctrl + Z">เลิกทำ</button><button id="zo" aria-label="ย่อ">−</button><button id="zi" aria-label="ขยาย">+</button><button id="fit">พอดีจอ</button></div>
+    <div id="insp" aria-live="polite"></div>
+  </section>
+  <section id="side">
+    <div id="lesson" hidden></div>
+    <div id="ed" aria-label="โค้ด"></div>
+    <div id="msgs" aria-live="polite"></div>
+    <div id="ser">
+      <div class="bar"><h2>Serial Monitor</h2><span id="clock"></span><button id="clear" class="ghost">ล้าง</button></div>
+      <pre id="out" tabindex="0"></pre>
+      <form id="tx"><input id="inp" autocomplete="off" placeholder="พิมพ์ข้อความส่งไปที่บอร์ด" aria-label="ข้อความที่จะส่ง"><button>ส่ง</button></form>
+    </div>
+  </section>
+</main>
+<dialog id="dlg" aria-labelledby="dlgh"><div class="dh"><h2 id="dlgh">บทเรียน เรียงจากง่ายไปยาก</h2><button id="dlgx" class="ghost">ปิด</button></div><div id="dlgl"></div></dialog>
+<!--ONLINE--><dialog id="acc"></dialog><dialog id="prog"></dialog><!--/ONLINE-->
+<script>/*JS*/</script>
+</body>
+</html>

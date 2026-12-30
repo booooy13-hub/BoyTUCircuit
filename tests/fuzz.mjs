@@ -1,0 +1,15 @@
+// เทียบผลคำนวณกับ g++ จริง (int 32 บิตเหมือน ESP32)
+import { writeFileSync, mkdtempSync } from 'fs'; import { execFileSync } from 'child_process'; import { tmpdir } from 'os'; import { join } from 'path';
+import { BOARDS } from '../src/boards.js'; import { Circuit } from '../src/circuit.js'; import { Machine } from '../src/runtime.js';
+let s = 7; const rnd = n => (s = Math.imul(s, 1103515245) + 12345 & 0x7fffffff, (s >>> 8) % n), pick = a => a[rnd(a.length)];
+const T = ['int', 'int16_t', 'uint8_t', 'int8_t', 'uint16_t', 'uint32_t', 'bool', 'float', 'char'], F = { float: 1 };
+const vars = T.flatMap(t => [t + '_a', t + '_b']);
+const e = d => { if (!d) return rnd(3) ? { c: pick(vars.filter(v => !v.startsWith('float'))) } : { c: String(rnd(300)) }; const k = rnd(12); const a = e(d - 1).c, b = e(d - 1).c; if (k < 6) return { c: `(${a} ${pick(['+', '-', '*', '&', '|', '^'])} ${b})` }; if (k === 6) return { c: `(${a} ${pick(['/', '%'])} ${1 + rnd(50)})` }; if (k === 7) return { c: `(${a} ${pick(['<<', '>>'])} ${rnd(8)})` }; if (k === 8) return { c: `(${a} ${pick(['<', '>', '==', '!=', '<=', '>='])} ${b})` }; if (k === 9) return { c: `(${a} ? ${b} : ${e(d - 1).c})` }; if (k === 10) return { c: `(${pick(T.slice(0, 6))})${a}` }; return { c: `(${pick(['-', '~', '!'])}${a})` }; };
+let body = ''; for (let i = 0; i < 1500; i++) { const v = pick(vars.filter(v => !v.startsWith('float') && !v.startsWith('bool'))); const x = e(3).c; const op = pick(['=', '=', '+=', '-=', '*=', '^=', '|=']); body += `  ${v} ${op} ${x};\n  { long long q = (long long)(${e(2).c}); out(${v}); out(q); }\n`; if (i % 9 === 0) body += `  float_a = ${e(2).c} / 7.0f; out((int)(float_a / 1000)); int_a = float_a / 3; out(int_a); int_b++; --uint8_t_a; out(uint8_t_a++);\n`; }
+const decl = vars.map((v, i) => `${v.replace(/_[ab]$/, '')} ${v} = ${v.startsWith('bool') ? i % 2 : i * 7 % 120};`).join('\n');
+const src = `${decl}\nvoid out(long long v);\nvoid part(){\n${body}}\n`;
+const dir = mkdtempSync(join(tmpdir(), 'fz')); writeFileSync(join(dir, 'a.cpp'), `#include <cstdio>\n#include <cstdint>\n${src}void out(long long v){printf("%lld\\n",v);}\nint main(){part();}`);
+execFileSync('g++', ['-O0', '-fwrapv', '-w', '-o', join(dir, 'a'), join(dir, 'a.cpp')]); const want = execFileSync(join(dir, 'a')).toString();
+let got = ''; const B = BOARDS.esp32, m = new Machine(B, new Circuit(B, [], []), { onSerial: x => got += x }); m.load(`${src}void out(long long v){Serial.println(v);}\nvoid setup(){Serial.begin(2000000);part();}\nvoid loop(){delay(1);}`); for (let i = 0; i < 100; i++) m.step(10000, 1e9); got = got.replace(/\r/g, '');
+const outs = []; for (const l of body.split('\n')) { const m = l.match(/out\(/g); if (m) for (const _ of m) outs.push(l.slice(0, 300)); }
+const a = want.split('\n'), b = got.split('\n'); let bad = 0; a.forEach((x, i) => { if (x !== b[i] && bad++ < 6) console.log(i, 'g++', x, 'sim', b[i], outs[i]); }); console.log(`เทียบ g++ ${a.length} ค่า ต่างกัน ${bad}`); if (bad) process.exitCode = 1;
